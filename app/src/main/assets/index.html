@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2563EB">
+<title>Dochádzka &amp; Časovač práce</title>
+<style>
+:root {
+  --bg: #f4f6fb;
+  --card: #ffffff;
+  --card-alt: #f0f4ff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --primary: #2563eb;
+  --primary-soft: #dbeafe;
+  --green: #059669;
+  --green-bg: #d1fae5;
+  --red: #dc2626;
+  --red-bg: #fee2e2;
+  --amber: #d97706;
+  --amber-bg: #fef3c7;
+  --violet: #7c3aed;
+  --violet-bg: #ede9fe;
+  --shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  --radius: 16px;
+}
+
+[data-theme="dark"] {
+  --bg: #0f1420;
+  --card: #192132;
+  --card-alt: #1f2a40;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --border: #2a3449;
+  --primary: #3b82f6;
+  --primary-soft: rgba(59, 130, 246, 0.2);
+  --green: #10b981;
+  --green-bg: rgba(16, 185, 129, 0.18);
+  --red: #f87171;
+  --red-bg: rgba(239, 68, 68, 0.18);
+  --amber: #fbbf24;
+  --amber-bg: rgba(245, 158, 11, 0.18);
+  --violet: #a78bfa;
+  --violet-bg: rgba(139, 92, 246, 0.18);
+  --shadow: 0 4px 18px rgba(0, 0, 0, 0.32);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  line-height: 1.4;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 12px 14px calc(88px + env(safe-area-inset-bottom, 0px));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.header-title {
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.header-date {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.storage-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--green-bg);
+  color: var(--green);
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: var(--shadow);
+}
+
+.card-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--card-alt);
+  color: var(--muted);
+}
+.status-badge.working { background: var(--green-bg); color: var(--green); }
+.status-badge.break { background: var(--amber-bg); color: var(--amber); }
+.status-badge.lunch { background: var(--violet-bg); color: var(--violet); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+.timer-main {
+  font-size: 2.65rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  margin: 6px 0 4px;
+}
+
+.timer-sub {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-track {
+  height: 9px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--green));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.kpi-box {
+  background: var(--card-alt);
+  border-radius: 12px;
+  padding: 8px 6px;
+  text-align: center;
+}
+.kpi-label { font-size: 0.68rem; color: var(--muted); margin-bottom: 2px; }
+.kpi-val { font-size: 0.88rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  transition: transform 0.08s ease, opacity 0.15s ease;
+  color: var(--text);
+  background: var(--card-alt);
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-full { width: 100%; }
+.btn-sm { min-height: 36px; padding: 7px 10px; font-size: 0.8rem; border-radius: 10px; }
+
+.btn-primary { background: var(--primary); color: #ffffff; }
+.btn-green { background: var(--green); color: #ffffff; }
+.btn-red { background: var(--red); color: #ffffff; }
+.btn-amber { background: var(--amber); color: #ffffff; }
+.btn-violet { background: var(--violet); color: #ffffff; }
+.btn-outline { background: transparent; border-color: var(--border); color: var(--text); }
+.btn-danger-outline { background: transparent; border-color: var(--red); color: var(--red); }
+
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.btn-main { min-height: 54px; font-size: 1rem; border-radius: 14px; }
+
+.active-activity {
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.active-activity-info { min-width: 0; }
+.active-activity-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.active-activity-time {
+  font-size: 0.8rem;
+  color: var(--primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-row { display: flex; gap: 8px; }
+input[type="text"], input[type="number"], input[type="date"], input[type="time"], select, textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-family: inherit;
+}
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 0;
+  border-color: var(--primary);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.chip:active { background: var(--primary-soft); border-color: var(--primary); }
+.chip-remove {
+  font-weight: 800;
+  color: var(--red);
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+.act-summary-row {
+  margin-top: 8px;
+}
+.act-summary-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  margin-bottom: 3px;
+  gap: 8px;
+}
+.act-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+.act-bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.timeline-item:last-child { border-bottom: none; padding-bottom: 2px; }
+.tl-main { min-width: 0; flex: 1; }
+.tl-title { font-size: 0.86rem; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tl-meta { font-size: 0.76rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.tl-tag {
+  font-size: 0.68rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.tl-tag.shift { background: var(--green-bg); color: var(--green); }
+.tl-tag.break { background: var(--amber-bg); color: var(--amber); }
+.tl-tag.lunch { background: var(--violet-bg); color: var(--violet); }
+.tl-tag.activity { background: var(--primary-soft); color: var(--primary); }
+.tl-dur { font-size: 0.82rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.summary-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.summary-box {
+  background: var(--card-alt);
+  border-radius: 12px;
+  padding: 10px 8px;
+  text-align: center;
+}
+.summary-label { font-size: 0.7rem; color: var(--muted); margin-bottom: 2px; }
+.summary-val { font-size: 0.96rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+.seg-control {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--card-alt);
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+.seg-control.three { grid-template-columns: repeat(3, 1fr); }
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.8rem;
+  padding: 8px 6px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.seg-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+
+.day-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: var(--card);
+}
+.day-head {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  padding: 11px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+.day-head-date { font-weight: 700; font-size: 0.88rem; }
+.day-head-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.day-head-net { font-weight: 800; font-size: 0.95rem; color: var(--primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.day-body {
+  padding: 0 12px 12px;
+  border-top: 1px solid var(--border);
+  display: none;
+}
+.day-card.open .day-body { display: block; }
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.setting-row:last-child { border-bottom: none; padding-bottom: 0; }
+.setting-label { font-size: 0.88rem; font-weight: 600; }
+.setting-desc { font-size: 0.74rem; color: var(--muted); }
+
+.switch {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: 999px;
+  transition: 0.2s;
+  cursor: pointer;
+}
+.slider::before {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  left: 3px;
+  top: 3px;
+  background: #ffffff;
+  border-radius: 50%;
+  transition: 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.switch input:checked + .slider { background: var(--primary); }
+.switch input:checked + .slider::before { transform: translateX(20px); }
+
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 8px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.dropzone.dragover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+.file-input-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0,0,0,0);
+}
+
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--card);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06);
+}
+.nav-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 10px;
+}
+.nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+.nav-icon { font-size: 1.15rem; line-height: 1.1; }
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-backdrop.open { display: flex; }
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 440px;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 16px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.3);
+}
+.modal-title { font-size: 1.02rem; font-weight: 800; margin: 0 0 12px; }
+.field { margin-bottom: 10px; }
+.field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  transform: translateX(-50%) translateY(-120px);
+  background: #111827;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  z-index: 200;
+  transition: transform 0.25s ease;
+  max-width: 92vw;
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+}
+[data-theme="dark"] .toast { background: #2563eb; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.empty { text-align: center; color: var(--muted); font-size: 0.84rem; padding: 14px 6px; }
+.mono-info {
+  font-size: 0.76rem;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="app">
+  <header class="header">
+    <div>
+      <div class="header-title">Dochádzka</div>
+      <div class="header-date" id="headerDate"></div>
+    </div>
+    <button type="button" class="storage-pill" id="storageBadge" title="Stav úložiska">Uložené</button>
+  </header>
+
+  <!-- TAB: DNES -->
+  <section class="tab-panel active" id="tab-today">
+    <div class="card">
+      <div class="status-row">
+        <span class="status-badge" id="statusBadge"><span class="status-dot"></span><span id="statusText">Mimo práce</span></span>
+        <span style="font-size:0.76rem;color:var(--muted)" id="goalBadge">Cieľ: 8 h</span>
+      </div>
+      <div class="timer-main" id="liveTimer">00:00:00</div>
+      <div class="timer-sub" id="liveSub">Zostáva do cieľa: 8h 00m</div>
+      <div class="progress-track"><div class="progress-fill" id="goalProgress"></div></div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">Hrubý čas</div><div class="kpi-val" id="kpiGross">0h 00m</div></div>
+        <div class="kpi-box"><div class="kpi-label">Prestávka</div><div class="kpi-val" id="kpiBreak">0h 00m</div></div>
+        <div class="kpi-box"><div class="kpi-label">Obed</div><div class="kpi-val" id="kpiLunch">0h 00m</div></div>
+        <div class="kpi-box"><div class="kpi-label">Úseky</div><div class="kpi-val" id="kpiShifts">0</div></div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <button type="button" class="btn btn-green btn-full btn-main" id="btnClockToggle">Príchod do práce</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn btn-outline" id="btnBreakToggle">☕ Prestávka</button>
+        <button type="button" class="btn btn-outline" id="btnLunchToggle">🍽️ Obed</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Pracovné aktivity</span>
+        <span style="font-size:0.76rem;color:var(--muted);font-weight:600;" id="todayActTotal">0h 00m</span>
+      </div>
+
+      <div class="active-activity" id="activeActivityBox" style="display:none;">
+        <div class="active-activity-info">
+          <div class="active-activity-name" id="activeActivityName"></div>
+          <div class="active-activity-time" id="activeActivityTimer">00:00:00</div>
+        </div>
+        <button type="button" class="btn btn-red btn-sm" id="btnStopActivity">Koniec</button>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="activityInput" placeholder="Čo idem robiť? (napr. Reporty)" maxlength="80">
+        <button type="button" class="btn btn-primary" id="btnStartActivity" style="flex-shrink:0;">Štart</button>
+      </div>
+      <div class="chips" id="quickChips"></div>
+      <div id="todayActivityBreakdown"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Časová os dňa</span>
+        <button type="button" class="btn btn-outline btn-sm" id="btnAddManualToday">+ Ručne</button>
+      </div>
+      <div id="todayTimeline"></div>
+    </div>
+  </section>
+
+  <!-- TAB: HISTÓRIA -->
+  <section class="tab-panel" id="tab-history">
+    <div class="card">
+      <div class="card-title">
+        <span>Prehľad odpracovaného času</span>
+        <button type="button" class="btn btn-outline btn-sm" id="btnExportCsv">Export CSV</button>
+      </div>
+      <div class="summary-grid-3">
+        <div class="summary-box"><div class="summary-label">Tento týždeň</div><div class="summary-val" id="sumWeek">0h 00m</div></div>
+        <div class="summary-box"><div class="summary-label">Tento mesiac</div><div class="summary-val" id="sumMonth">0h 00m</div></div>
+        <div class="summary-box"><div class="summary-label">Celkom</div><div class="summary-val" id="sumAll">0h 00m</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="seg-control">
+        <button type="button" class="seg-btn active" data-hist-view="days">Podľa dní</button>
+        <button type="button" class="seg-btn" data-hist-view="activities">Podľa aktivít</button>
+      </div>
+
+      <div id="histDaysPane"></div>
+      <div id="histActivitiesPane" style="display:none;">
+        <div class="seg-control three">
+          <button type="button" class="seg-btn active" data-act-range="week">Týždeň</button>
+          <button type="button" class="seg-btn" data-act-range="month">Mesiac</button>
+          <button type="button" class="seg-btn" data-act-range="all">Všetko</button>
+        </div>
+        <div id="histActivityList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB: NASTAVENIA -->
+  <section class="tab-panel" id="tab-settings">
+    <div class="card">
+      <div class="card-title"><span>Pracovné nastavenia</span></div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Denný cieľ (hodiny)</div>
+          <div class="setting-desc">Napr. 8 alebo 7.5 hodiny čistého času</div>
+        </div>
+        <input type="number" id="setDailyGoal" min="0.5" max="16" step="0.5" style="width:90px;text-align:center;">
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Odpočítavať prestávky</div>
+          <div class="setting-desc">Prestávky sa odrátajú z čistého času</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="setSubBreak"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Odpočítavať obed</div>
+          <div class="setting-desc">Obed sa odráta z čistého času</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="setSubLunch"><span class="slider"></span></label>
+      </div>
+      <div class="setting-row">
+        <div>
+          <div class="setting-label">Vzhľad aplikácie</div>
+          <div class="setting-desc">Svetlý, tmavý alebo podľa systému</div>
+        </div>
+        <select id="setTheme" style="width:140px;">
+          <option value="system">Systémový</option>
+          <option value="light">Svetlý</option>
+          <option value="dark">Tmavý</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Rýchle aktivity</span></div>
+      <div class="input-row">
+        <input type="text" id="quickActInput" placeholder="Nová rýchla aktivita" maxlength="40">
+        <button type="button" class="btn btn-primary" id="btnAddQuickAct" style="flex-shrink:0;">Pridať</button>
+      </div>
+      <div class="chips" id="settingsQuickChips"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Záloha a prenos dát (JSON)</span></div>
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn btn-primary" id="btnExportJson">Export JSON</button>
+        <button type="button" class="btn btn-outline" id="btnShareJson">Zdieľať JSON</button>
+      </div>
+      <div style="margin-top:8px;">
+        <label for="importJsonFile" class="btn btn-outline btn-full">Importovať JSON zálohu</label>
+        <input type="file" id="importJsonFile" class="file-input-hidden" accept=".json,application/json,text/plain">
+      </div>
+      <div class="dropzone" id="importDropzone">Alebo presuňte súbor <strong>.json</strong> sem (max. 10 MB)</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>Stav úložiska a dáta</span></div>
+      <div class="mono-info" id="storageDetails">Načítavam...</div>
+      <div style="margin-top:10px;">
+        <button type="button" class="btn btn-danger-outline btn-full" id="btnClearAll">Vymazať všetky dáta</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" aria-label="Hlavná navigácia">
+  <button type="button" class="nav-btn active" data-tab="today"><span class="nav-icon">⏱️</span><span>Dnes</span></button>
+  <button type="button" class="nav-btn" data-tab="history"><span class="nav-icon">📊</span><span>História</span></button>
+  <button type="button" class="nav-btn" data-tab="settings"><span class="nav-icon">⚙️</span><span>Nastavenia</span></button>
+</nav>
+
+<!-- MODAL: EDIT / ADD ENTRY -->
+<div class="modal-backdrop" id="entryModal">
+  <div class="modal">
+    <h3 class="modal-title" id="entryModalTitle">Upraviť záznam</h3>
+    <div class="field" id="entryTypeWrap">
+      <label for="entryType">Typ záznamu</label>
+      <select id="entryType">
+        <option value="shift">Pracovný úsek (Príchod – Odchod)</option>
+        <option value="break">Prestávka</option>
+        <option value="lunch">Obed</option>
+        <option value="activity">Aktivita</option>
+      </select>
+    </div>
+    <div class="field" id="entryNameWrap" style="display:none;">
+      <label for="entryName">Názov aktivity</label>
+      <input type="text" id="entryName" maxlength="80" placeholder="Napr. Porada tímu">
+    </div>
+    <div class="field">
+      <label for="entryDate">Dátum</label>
+      <input type="date" id="entryDate">
+    </div>
+    <div class="two-col">
+      <div class="field">
+        <label for="entryStart">Začiatok</label>
+        <input type="time" id="entryStart">
+      </div>
+      <div class="field">
+        <label for="entryEnd">Koniec (prázdne = beží)</label>
+        <input type="time" id="entryEnd">
+      </div>
+    </div>
+    <div class="field" id="entryNoteWrap">
+      <label for="entryNote">Poznámka (voliteľné)</label>
+      <input type="text" id="entryNote" maxlength="120" placeholder="Napr. Home office večer">
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-outline" id="btnEntryCancel">Zrušiť</button>
+      <button type="button" class="btn btn-primary" id="btnEntrySave">Uložiť</button>
+    </div>
+    <button type="button" class="btn btn-danger-outline btn-full btn-sm" id="btnEntryDelete" style="margin-top:8px;display:none;">Zmazať záznam</button>
+  </div>
+</div>
+
+<!-- MODAL: IMPORT PREVIEW -->
+<div class="modal-backdrop" id="importModal">
+  <div class="modal">
+    <h3 class="modal-title">Náhľad importu JSON zálohy</h3>
+    <div class="mono-info" id="importPreviewInfo" style="margin-bottom:12px;"></div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:10px;">
+      Vyberte, ako sa majú dáta načítať:
+    </div>
+    <button type="button" class="btn btn-primary btn-full" id="btnImportMerge">Zlúčiť s existujúcimi (odporúčané)</button>
+    <button type="button" class="btn btn-danger-outline btn-full" id="btnImportReplace" style="margin-top:8px;">Nahradiť všetky dáta</button>
+    <button type="button" class="btn btn-outline btn-full btn-sm" id="btnImportCancel" style="margin-top:8px;">Zrušiť</button>
+  </div>
+</div>
+
+<!-- MODAL: CONFIRM CLEAR -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <h3 class="modal-title" id="confirmTitle">Potvrdenie</h3>
+    <div id="confirmText" style="font-size:0.88rem;color:var(--muted);margin-bottom:14px;"></div>
+    <div class="btn-row">
+      <button type="button" class="btn btn-outline" id="btnConfirmCancel">Zrušiť</button>
+      <button type="button" class="btn btn-red" id="btnConfirmOk">Vymazať</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: STORAGE DIAGNOSTICS -->
+<div class="modal-backdrop" id="diagModal">
+  <div class="modal">
+    <h3 class="modal-title">Diagnostika úložiska</h3>
+    <div class="mono-info" id="diagText" style="margin-bottom:12px;"></div>
+    <button type="button" class="btn btn-primary btn-full" id="btnDiagClose">Zavrieť</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LS_KEY = "dochadzka_app_state_v1";
+  var IDB_NAME = "dochadzka_db_v1";
+  var IDB_STORE = "kv";
+  var IDB_KEY = "state";
+  var MAX_IMPORT_BYTES = 10 * 1024 * 1024;
+  var DAY_NAMES = ["Nedeľa", "Pondelok", "Utorok", "Streda", "Štvrtok", "Piatok", "Sobota"];
+  var MONTH_SHORT = ["jan", "feb", "mar", "apr", "máj", "jún", "júl", "aug", "sep", "okt", "nov", "dec"];
+
+  var DEFAULT_QUICK = ["Meeting", "Emaily", "Call centrum", "Reporty", "Administratíva", "Projekt"];
+
+  var state = createDefaultState();
+  var currentTab = "today";
+  var histView = "days";
+  var actRange = "week";
+  var expandedDates = {};
+  var pendingImport = null;
+  var editingContext = null;
+  var confirmCallback = null;
+  var idbOk = false;
+  var lsOk = false;
+  var nativeOk = Boolean(window.AndroidBridge && typeof window.AndroidBridge.saveState === "function");
+  var toastTimer = null;
+
+  function createDefaultState() {
+    return {
+      version: 1,
+      updatedAt: 0,
+      settings: {
+        dailyGoalHours: 8,
+        subtractBreak: true,
+        subtractLunch: true,
+        theme: "system",
+        quickActivities: DEFAULT_QUICK.slice()
+      },
+      shifts: [],
+      breaks: [],
+      activities: []
+    };
+  }
+
+  function uid(prefix) {
+    return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function dateStrFromMs(ms) {
+    var d = new Date(ms);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  }
+
+  function todayStr() { return dateStrFromMs(Date.now()); }
+
+  function formatHM(ms) {
+    var d = new Date(ms);
+    return pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function formatDurClock(ms) {
+    var sec = Math.max(0, Math.floor(ms / 1000));
+    var h = Math.floor(sec / 3600);
+    var m = Math.floor((sec % 3600) / 60);
+    var s = sec % 60;
+    return pad(h) + ":" + pad(m) + ":" + pad(s);
+  }
+
+  function formatDurShort(ms) {
+    var min = Math.max(0, Math.floor(ms / 60000));
+    var h = Math.floor(min / 60);
+    var m = min % 60;
+    return h + "h " + pad(m) + "m";
+  }
+
+  function formatDatePretty(ds) {
+    var p = ds.split("-");
+    if (p.length !== 3) return ds;
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return DAY_NAMES[d.getDay()] + ", " + d.getDate() + ". " + MONTH_SHORT[d.getMonth()] + " " + d.getFullYear();
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function parseLocalDateTime(ds, hm) {
+    if (!ds || !hm) return null;
+    var dp = ds.split("-");
+    var tp = hm.split(":");
+    if (dp.length !== 3 || tp.length < 2) return null;
+    var dt = new Date(Number(dp[0]), Number(dp[1]) - 1, Number(dp[2]), Number(tp[0]), Number(tp[1]), 0, 0);
+    return isNaN(dt.getTime()) ? null : dt.getTime();
+  }
+
+  function parseAnyTimestamp(val) {
+    if (val == null || val === "") return null;
+    if (typeof val === "number" && isFinite(val)) {
+      return val < 1e12 ? val * 1000 : val;
+    }
+    if (typeof val === "string") {
+      var trimmed = val.trim();
+      if (!trimmed) return null;
+      if (/^\d+$/.test(trimmed)) {
+        var n = Number(trimmed);
+        return n < 1e12 ? n * 1000 : n;
+      }
+      var parsed = Date.parse(trimmed);
+      return isNaN(parsed) ? null : parsed;
+    }
+    return null;
+  }
+
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+
+  /* ===================== STORAGE ===================== */
+  function openIdb(cb) {
+    if (!window.indexedDB) { cb(null); return; }
+    try {
+      var req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = function (e) {
+        var db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) {
+          db.createObjectStore(IDB_STORE);
+        }
+      };
+      req.onsuccess = function (e) { idbOk = true; cb(e.target.result); };
+      req.onerror = function () { cb(null); };
+    } catch (_) {
+      cb(null);
+    }
+  }
+
+  function saveIdb(jsonStr) {
+    openIdb(function (db) {
+      if (!db) return;
+      try {
+        var tx = db.transaction(IDB_STORE, "readwrite");
+        tx.objectStore(IDB_STORE).put(jsonStr, IDB_KEY);
+      } catch (_) {}
+    });
+  }
+
+  function loadIdb(cb) {
+    openIdb(function (db) {
+      if (!db) { cb(""); return; }
+      try {
+        var tx = db.transaction(IDB_STORE, "readonly");
+        var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+        req.onsuccess = function () { cb(typeof req.result === "string" ? req.result : ""); };
+        req.onerror = function () { cb(""); };
+      } catch (_) {
+        cb("");
+      }
+    });
+  }
+
+  function persistState(skipTimestamp) {
+    if (!skipTimestamp) state.updatedAt = Date.now();
+    var serialized = JSON.stringify(state);
+
+    if (nativeOk) {
+      try { window.AndroidBridge.saveState(serialized); } catch (_) {}
+    }
+    try {
+      localStorage.setItem(LS_KEY, serialized);
+      lsOk = true;
+    } catch (_) {
+      lsOk = false;
+    }
+    saveIdb(serialized);
+    updateStorageBadge();
+  }
+
+  function pickNewestRaw(candidates) {
+    var best = null;
+    for (var i = 0; i < candidates.length; i++) {
+      var raw = candidates[i];
+      if (!raw || typeof raw !== "string") continue;
+      var norm = normalizePayload(safeJsonParse(raw));
+      if (!norm) continue;
+      if (!best || (norm.updatedAt || 0) > (best.updatedAt || 0) ||
+          ((norm.updatedAt || 0) === (best.updatedAt || 0) && countEntries(norm) > countEntries(best))) {
+        best = norm;
+      }
+    }
+    return best;
+  }
+
+  function safeJsonParse(raw) {
+    try {
+      var s = raw.replace(/^\uFEFF/, "");
+      return JSON.parse(s);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function countEntries(st) {
+    return (st.shifts ? st.shifts.length : 0) +
+           (st.breaks ? st.breaks.length : 0) +
+           (st.activities ? st.activities.length : 0);
+  }
+
+  function loadInitialState() {
+    var syncCandidates = [];
+    if (nativeOk) {
+      try {
+        var nRaw = window.AndroidBridge.loadState();
+        if (nRaw) syncCandidates.push(nRaw);
+      } catch (_) {}
+    }
+    try {
+      var lsRaw = localStorage.getItem(LS_KEY);
+      lsOk = true;
+      if (lsRaw) syncCandidates.push(lsRaw);
+    } catch (_) {
+      lsOk = false;
+    }
+    // Check legacy keys for painless migration
+    try {
+      var legacyKeys = ["dochadzka_state", "dochadzka_v1", "dochadzkaData"];
+      for (var i = 0; i < legacyKeys.length; i++) {
+        var lr = localStorage.getItem(legacyKeys[i]);
+        if (lr) syncCandidates.push(lr);
+      }
+    } catch (_) {}
+
+    var bestSync = pickNewestRaw(syncCandidates);
+    if (bestSync) {
+      state = bestSync;
+      persistState(true);
+    }
+
+    loadIdb(function (idbRaw) {
+      if (idbRaw) {
+        var idbNorm = normalizePayload(safeJsonParse(idbRaw));
+        if (idbNorm && ((idbNorm.updatedAt || 0) > (state.updatedAt || 0) ||
+            ((idbNorm.updatedAt || 0) === (state.updatedAt || 0) && countEntries(idbNorm) > countEntries(state)))) {
+          state = idbNorm;
+          persistState(true);
+          applyTheme();
+          renderAll();
+        }
+      }
+      updateStorageBadge();
+    });
+  }
+
+  function updateStorageBadge() {
+    var badge = document.getElementById("storageBadge");
+    if (nativeOk) {
+      badge.textContent = "Android • Uložené";
+    } else if (lsOk || idbOk) {
+      badge.textContent = "Offline • Uložené";
+    } else {
+      badge.textContent = "Len RAM!";
+    }
+    var det = document.getElementById("storageDetails");
+    if (det) {
+      var nativeInfo = "nie (prehliadač)";
+      if (nativeOk) {
+        try { nativeInfo = window.AndroidBridge.getStorageInfo(); } catch (_) { nativeInfo = "aktívne"; }
+      }
+      var days = getAllDates().length;
+      det.innerHTML =
+        "<strong>Android filesDir:</strong> " + escapeHtml(nativeInfo) + "<br>" +
+        "<strong>localStorage:</strong> " + (lsOk ? "aktívne" : "nedostupné") + "<br>" +
+        "<strong>IndexedDB:</strong> " + (idbOk ? "aktívne" : "inicializuje sa / nedostupné") + "<br>" +
+        "<strong>Záznamy:</strong> " + state.shifts.length + " úsekov, " +
+        state.breaks.length + " prestávok/obedov, " +
+        state.activities.length + " aktivít (" + days + " dní)";
+    }
+  }
+
+  /* ===================== NORMALIZER / IMPORT ===================== */
+  function normalizeSettings(raw) {
+    var def = createDefaultState().settings;
+    if (!raw || typeof raw !== "object") return def;
+    var goal = Number(raw.dailyGoalHours != null ? raw.dailyGoalHours : (raw.dailyGoal != null ? raw.dailyGoal : 8));
+    if (!isFinite(goal) || goal < 0.5 || goal > 16) goal = 8;
+    var qa = Array.isArray(raw.quickActivities) ? raw.quickActivities
+      .map(function (x) { return String(x || "").trim(); })
+      .filter(function (x) { return x.length > 0 && x.length <= 40; }) : def.quickActivities;
+    if (qa.length === 0) qa = def.quickActivities;
+    var theme = raw.theme === "dark" || raw.theme === "light" ? raw.theme : "system";
+    return {
+      dailyGoalHours: goal,
+      subtractBreak: raw.subtractBreak !== undefined ? Boolean(raw.subtractBreak) : true,
+      subtractLunch: raw.subtractLunch !== undefined ? Boolean(raw.subtractLunch) : true,
+      theme: theme,
+      quickActivities: qa.filter(function (v, i, a) { return a.indexOf(v) === i; })
+    };
+  }
+
+  function normalizePayload(obj) {
+    if (!obj || typeof obj !== "object") return null;
+    if (obj.data && typeof obj.data === "object" && (obj.data.shifts || obj.data.entries || obj.data.sessions)) {
+      obj = obj.data;
+    }
+
+    var shifts = [];
+    var breaks = [];
+    var activities = [];
+
+    var rawShifts = obj.shifts || obj.workSessions || obj.sessions || [];
+    if (Array.isArray(rawShifts)) {
+      for (var i = 0; i < rawShifts.length; i++) {
+        var s = rawShifts[i];
+        if (!s || typeof s !== "object") continue;
+        var st = parseAnyTimestamp(s.start != null ? s.start : (s.startTime != null ? s.startTime : s.in));
+        if (st == null) continue;
+        var en = parseAnyTimestamp(s.end != null ? s.end : (s.endTime != null ? s.endTime : s.out));
+        if (en != null && en < st) en = st;
+        shifts.push({
+          id: s.id ? String(s.id) : uid("sh"),
+          date: typeof s.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s.date) ? s.date : dateStrFromMs(st),
+          start: st,
+          end: en,
+          note: typeof s.note === "string" ? s.note.slice(0, 120) : ""
+        });
+      }
+    }
+
+    var rawBreaks = obj.breaks || obj.pauses || [];
+    if (Array.isArray(rawBreaks)) {
+      for (var j = 0; j < rawBreaks.length; j++) {
+        var b = rawBreaks[j];
+        if (!b || typeof b !== "object") continue;
+        var bst = parseAnyTimestamp(b.start != null ? b.start : b.startTime);
+        if (bst == null) continue;
+        var ben = parseAnyTimestamp(b.end != null ? b.end : b.endTime);
+        if (ben != null && ben < bst) ben = bst;
+        var btype = b.type === "lunch" || b.type === "obed" ? "lunch" : "break";
+        breaks.push({
+          id: b.id ? String(b.id) : uid("br"),
+          date: typeof b.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(b.date) ? b.date : dateStrFromMs(bst),
+          type: btype,
+          start: bst,
+          end: ben
+        });
+      }
+    }
+
+    var rawActs = obj.activities || obj.tasks || obj.activityLogs || [];
+    if (Array.isArray(rawActs)) {
+      for (var k = 0; k < rawActs.length; k++) {
+        var a = rawActs[k];
+        if (!a || typeof a !== "object") continue;
+        var ast = parseAnyTimestamp(a.start != null ? a.start : a.startTime);
+        if (ast == null) continue;
+        var aen = parseAnyTimestamp(a.end != null ? a.end : a.endTime);
+        if (aen != null && aen < ast) aen = ast;
+        var name = String(a.name || a.title || a.label || "Aktivita").trim().slice(0, 80) || "Aktivita";
+        activities.push({
+          id: a.id ? String(a.id) : uid("ac"),
+          date: typeof a.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : dateStrFromMs(ast),
+          name: name,
+          start: ast,
+          end: aen,
+          note: typeof a.note === "string" ? a.note.slice(0, 120) : ""
+        });
+      }
+    }
+
+    // Also support unified entries array if present
+    var rawEntries = obj.entries || obj.logs || [];
+    if (Array.isArray(rawEntries) && shifts.length === 0 && breaks.length === 0 && activities.length === 0) {
+      for (var m = 0; m < rawEntries.length; m++) {
+        var e = rawEntries[m];
+        if (!e || typeof e !== "object") continue;
+        var est = parseAnyTimestamp(e.start != null ? e.start : e.startTime);
+        if (est == null) continue;
+        var een = parseAnyTimestamp(e.end != null ? e.end : e.endTime);
+        if (een != null && een < est) een = est;
+        var edate = typeof e.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(e.date) ? e.date : dateStrFromMs(est);
+        var t = String(e.type || "work").toLowerCase();
+        if (t === "break" || t === "lunch") {
+          breaks.push({ id: e.id ? String(e.id) : uid("br"), date: edate, type: t, start: est, end: een });
+        } else if (t === "activity" || t === "task") {
+          activities.push({
+            id: e.id ? String(e.id) : uid("ac"),
+            date: edate,
+            name: String(e.name || e.title || "Aktivita").trim().slice(0, 80) || "Aktivita",
+            start: est,
+            end: een,
+            note: typeof e.note === "string" ? e.note.slice(0, 120) : ""
+          });
+        } else {
+          shifts.push({
+            id: e.id ? String(e.id) : uid("sh"),
+            date: edate,
+            start: est,
+            end: een,
+            note: typeof e.note === "string" ? e.note.slice(0, 120) : ""
+          });
+        }
+      }
+    }
+
+    // Must recognize at least one valid section
+    var hasKnownKey = (
+      Array.isArray(obj.shifts) || Array.isArray(obj.workSessions) || Array.isArray(obj.sessions) ||
+      Array.isArray(obj.breaks) || Array.isArray(obj.pauses) ||
+      Array.isArray(obj.activities) || Array.isArray(obj.tasks) || Array.isArray(obj.entries) ||
+      (obj.settings && typeof obj.settings === "object")
+    );
+    if (!hasKnownKey) return null;
+
+    var updated = parseAnyTimestamp(obj.updatedAt) || 0;
+    return {
+      version: 1,
+      updatedAt: updated,
+      settings: normalizeSettings(obj.settings),
+      shifts: shifts,
+      breaks: breaks,
+      activities: activities
+    };
+  }
+
+  function mergeArrays(existing, incoming, keyFn) {
+    var seenIds = {};
+    var seenKeys = {};
+    var out = existing.slice();
+    for (var i = 0; i < existing.length; i++) {
+      if (existing[i].id) seenIds[existing[i].id] = true;
+      seenKeys[keyFn(existing[i])] = true;
+    }
+    var added = 0;
+    for (var j = 0; j < incoming.length; j++) {
+      var item = incoming[j];
+      var k = keyFn(item);
+      if ((item.id && seenIds[item.id]) || seenKeys[k]) continue;
+      if (item.id) seenIds[item.id] = true;
+      seenKeys[k] = true;
+      out.push(item);
+      added++;
+    }
+    return { list: out, added: added };
+  }
+
+  /* ===================== CALCULATIONS ===================== */
+  function getOpenShift() {
+    for (var i = state.shifts.length - 1; i >= 0; i--) {
+      if (state.shifts[i].end == null) return state.shifts[i];
+    }
+    return null;
+  }
+
+  function getOpenBreak(typeFilter) {
+    for (var i = state.breaks.length - 1; i >= 0; i--) {
+      var b = state.breaks[i];
+      if (b.end == null && (!typeFilter || b.type === typeFilter)) return b;
+    }
+    return null;
+  }
+
+  function getOpenActivity() {
+    for (var i = state.activities.length - 1; i >= 0; i--) {
+      if (state.activities[i].end == null) return state.activities[i];
+    }
+    return null;
+  }
+
+  function overlapWithShifts(start, end, shiftIntervals) {
+    var sum = 0;
+    for (var i = 0; i < shiftIntervals.length; i++) {
+      var s = shiftIntervals[i];
+      var a = Math.max(start, s[0]);
+      var b = Math.min(end, s[1]);
+      if (b > a) sum += (b - a);
+    }
+    return sum;
+  }
+
+  function computeDayStats(ds, now) {
+    var shifts = state.shifts.filter(function (s) { return s.date === ds; }).sort(function (a, b) { return a.start - b.start; });
+    var breaks = state.breaks.filter(function (b) { return b.date === ds; }).sort(function (a, b) { return a.start - b.start; });
+    var acts = state.activities.filter(function (a) { return a.date === ds; }).sort(function (a, b) { return a.start - b.start; });
+
+    var grossMs = 0;
+    var shiftIntervals = [];
+    for (var i = 0; i < shifts.length; i++) {
+      var se = shifts[i].end != null ? shifts[i].end : now;
+      if (se > shifts[i].start) {
+        grossMs += (se - shifts[i].start);
+        shiftIntervals.push([shifts[i].start, se]);
+      }
+    }
+
+    var breakMs = 0, breakDeduct = 0;
+    var lunchMs = 0, lunchDeduct = 0;
+    for (var j = 0; j < breaks.length; j++) {
+      var be = breaks[j].end != null ? breaks[j].end : now;
+      if (be <= breaks[j].start) continue;
+      var dur = be - breaks[j].start;
+      var ov = overlapWithShifts(breaks[j].start, be, shiftIntervals);
+      if (breaks[j].type === "lunch") {
+        lunchMs += dur;
+        lunchDeduct += ov;
+      } else {
+        breakMs += dur;
+        breakDeduct += ov;
+      }
+    }
+
+    var deduct = 0;
+    if (state.settings.subtractBreak) deduct += breakDeduct;
+    if (state.settings.subtractLunch) deduct += lunchDeduct;
+    var netMs = Math.max(0, grossMs - deduct);
+
+    var actMap = {};
+    var actTotalMs = 0;
+    for (var k = 0; k < acts.length; k++) {
+      var ae = acts[k].end != null ? acts[k].end : now;
+      if (ae <= acts[k].start) continue;
+      var adur = ae - acts[k].start;
+      actTotalMs += adur;
+      var aname = acts[k].name || "Aktivita";
+      actMap[aname] = (actMap[aname] || 0) + adur;
+    }
+
+    var actBreakdown = Object.keys(actMap).map(function (name) {
+      return { name: name, ms: actMap[name] };
+    }).sort(function (a, b) { return b.ms - a.ms; });
+
+    return {
+      date: ds,
+      shifts: shifts,
+      breaks: breaks,
+      activities: acts,
+      grossMs: grossMs,
+      breakMs: breakMs,
+      lunchMs: lunchMs,
+      netMs: netMs,
+      actTotalMs: actTotalMs,
+      actBreakdown: actBreakdown
+    };
+  }
+
+  function getAllDates() {
+    var set = {};
+    for (var i = 0; i < state.shifts.length; i++) set[state.shifts[i].date] = true;
+    for (var j = 0; j < state.breaks.length; j++) set[state.breaks[j].date] = true;
+    for (var k = 0; k < state.activities.length; k++) set[state.activities[k].date] = true;
+    return Object.keys(set).sort().reverse();
+  }
+
+  function startOfWeekStr(nowMs) {
+    var d = new Date(nowMs);
+    var day = d.getDay();
+    var diff = day === 0 ? -6 : 1 - day; // Monday start
+    d.setDate(d.getDate() + diff);
+    d.setHours(0, 0, 0, 0);
+    return dateStrFromMs(d.getTime());
+  }
+
+  function startOfMonthStr(nowMs) {
+    var d = new Date(nowMs);
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-01";
+  }
+
+  /* ===================== ACTIONS ===================== */
+  function clockToggle() {
+    var now = Date.now();
+    var open = getOpenShift();
+    if (open) {
+      open.end = now;
+      var ob = getOpenBreak();
+      if (ob) ob.end = now;
+      var oa = getOpenActivity();
+      if (oa) oa.end = now;
+      persistState();
+      showToast("Odchod zaznamenaný");
+    } else {
+      var hadToday = state.shifts.some(function (s) { return s.date === todayStr(); });
+      state.shifts.push({ id: uid("sh"), date: dateStrFromMs(now), start: now, end: null, note: "" });
+      persistState();
+      showToast(hadToday ? "Pokračovanie v práci zaznamenané" : "Príchod do práce zaznamenaný");
+    }
+    renderAll();
+  }
+
+  function breakToggle(type) {
+    var now = Date.now();
+    var same = getOpenBreak(type);
+    if (same) {
+      same.end = now;
+      persistState();
+      showToast(type === "lunch" ? "Obed ukončený" : "Prestávka ukončená");
+      renderAll();
+      return;
+    }
+    if (!getOpenShift()) {
+      showToast("Najprv si klikni Príchod do práce");
+      return;
+    }
+    var other = getOpenBreak();
+    if (other) other.end = now;
+    // Pause running activity when starting break/lunch
+    var oa = getOpenActivity();
+    if (oa) oa.end = now;
+    state.breaks.push({ id: uid("br"), date: dateStrFromMs(now), type: type, start: now, end: null });
+    persistState();
+    showToast(type === "lunch" ? "Obed spustený" : "Prestávka spustená");
+    renderAll();
+  }
+
+  function startActivity(rawName) {
+    var name = String(rawName || "").trim();
+    if (!name) {
+      showToast("Zadaj názov aktivity");
+      return;
+    }
+    var now = Date.now();
+    var autoMsg = "";
+    if (!getOpenShift()) {
+      state.shifts.push({ id: uid("sh"), date: dateStrFromMs(now), start: now, end: null, note: "" });
+      autoMsg = " (zaznamenaný aj príchod)";
+    }
+    var ob = getOpenBreak();
+    if (ob) {
+      ob.end = now;
+      autoMsg = autoMsg || " (ukončená prestávka)";
+    }
+    var oa = getOpenActivity();
+    if (oa) oa.end = now;
+    state.activities.push({
+      id: uid("ac"),
+      date: dateStrFromMs(now),
+      name: name.slice(0, 80),
+      start: now,
+      end: null,
+      note: ""
+    });
+    document.getElementById("activityInput").value = "";
+    persistState();
+    showToast("Aktivita spustená: " + name + autoMsg);
+    renderAll();
+  }
+
+  function stopActivity() {
+    var oa = getOpenActivity();
+    if (!oa) return;
+    oa.end = Date.now();
+    persistState();
+    showToast("Aktivita ukončená: " + oa.name);
+    renderAll();
+  }
+
+  /* ===================== THEME ===================== */
+  function resolveIsDark() {
+    if (state.settings.theme === "dark") return true;
+    if (state.settings.theme === "light") return false;
+    return Boolean(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  function applyTheme() {
+    var isDark = resolveIsDark();
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    if (nativeOk && typeof window.AndroidBridge.setTheme === "function") {
+      try { window.AndroidBridge.setTheme(isDark); } catch (_) {}
+    }
+  }
+
+  /* ===================== RENDERING ===================== */
+  function renderHeaderAndLive() {
+    var now = Date.now();
+    var tds = todayStr();
+    document.getElementById("headerDate").textContent = formatDatePretty(tds);
+
+    var stats = computeDayStats(tds, now);
+    var openShift = getOpenShift();
+    var openBreak = getOpenBreak();
+    var openAct = getOpenActivity();
+
+    var badge = document.getElementById("statusBadge");
+    var stText = document.getElementById("statusText");
+    badge.className = "status-badge";
+    if (openBreak) {
+      badge.classList.add(openBreak.type);
+      stText.textContent = (openBreak.type === "lunch" ? "Na obede • " : "Prestávka • ") + formatDurClock(now - openBreak.start);
+    } else if (openShift) {
+      badge.classList.add("working");
+      stText.textContent = "V práci";
+    } else {
+      stText.textContent = stats.shifts.length > 0 ? "Mimo práce (uložené)" : "Mimo práce";
+    }
+
+    var goalMs = state.settings.dailyGoalHours * 3600000;
+    document.getElementById("goalBadge").textContent = "Cieľ: " + state.settings.dailyGoalHours + " h";
+    document.getElementById("liveTimer").textContent = formatDurClock(stats.netMs);
+
+    var diff = stats.netMs - goalMs;
+    document.getElementById("liveSub").textContent = diff >= 0
+      ? "Cieľ splnený (+" + formatDurShort(diff) + " navyše)"
+      : "Zostáva do cieľa: " + formatDurShort(-diff);
+    var pct = goalMs > 0 ? Math.min(100, (stats.netMs / goalMs) * 100) : 0;
+    document.getElementById("goalProgress").style.width = pct.toFixed(1) + "%";
+
+    document.getElementById("kpiGross").textContent = formatDurShort(stats.grossMs);
+    document.getElementById("kpiBreak").textContent = formatDurShort(stats.breakMs);
+    document.getElementById("kpiLunch").textContent = formatDurShort(stats.lunchMs);
+    document.getElementById("kpiShifts").textContent = String(stats.shifts.length);
+
+    var btnClock = document.getElementById("btnClockToggle");
+    if (openShift) {
+      btnClock.textContent = "Odchod z práce";
+      btnClock.className = "btn btn-red btn-full btn-main";
+    } else {
+      btnClock.textContent = stats.shifts.length > 0 ? "Príchod (pokračovať v práci)" : "Príchod do práce";
+      btnClock.className = "btn btn-green btn-full btn-main";
+    }
+
+    var btnBreak = document.getElementById("btnBreakToggle");
+    var btnLunch = document.getElementById("btnLunchToggle");
+    var isBr = openBreak && openBreak.type === "break";
+    var isLu = openBreak && openBreak.type === "lunch";
+    btnBreak.className = isBr ? "btn btn-amber" : "btn btn-outline";
+    btnBreak.textContent = isBr ? "Ukončiť prestávku" : "☕ Prestávka";
+    btnLunch.className = isLu ? "btn btn-violet" : "btn btn-outline";
+    btnLunch.textContent = isLu ? "Ukončiť obed" : "🍽️ Obed";
+
+    document.getElementById("todayActTotal").textContent = formatDurShort(stats.actTotalMs);
+    var actBox = document.getElementById("activeActivityBox");
+    if (openAct) {
+      actBox.style.display = "flex";
+      document.getElementById("activeActivityName").textContent = openAct.name;
+      document.getElementById("activeActivityTimer").textContent = formatDurClock(now - openAct.start);
+    } else {
+      actBox.style.display = "none";
+    }
+
+    renderActivityBreakdown(document.getElementById("todayActivityBreakdown"), stats.actBreakdown, stats.actTotalMs);
+  }
+
+  function renderActivityBreakdown(container, list, totalMs) {
+    if (!list.length) {
+      container.innerHTML = "";
+      return;
+    }
+    var html = "";
+    for (var i = 0; i < list.length; i++) {
+      var item = list[i];
+      var pct = totalMs > 0 ? Math.max(2, (item.ms / totalMs) * 100) : 0;
+      html += '<div class="act-summary-row">' +
+        '<div class="act-summary-head"><span><strong>' + escapeHtml(item.name) + '</strong></span>' +
+        '<span style="font-variant-numeric:tabular-nums;font-weight:700;">' + formatDurShort(item.ms) + ' (' + Math.round(pct) + '%)</span></div>' +
+        '<div class="act-bar-track"><div class="act-bar-fill" style="width:' + pct.toFixed(1) + '%"></div></div>' +
+      '</div>';
+    }
+    container.innerHTML = html;
+  }
+
+  function renderQuickChips() {
+    var qa = state.settings.quickActivities;
+    var c1 = document.getElementById("quickChips");
+    var c2 = document.getElementById("settingsQuickChips");
+    c1.innerHTML = qa.map(function (name) {
+      return '<button type="button" class="chip" data-start-chip="' + escapeHtml(name) + '">' + escapeHtml(name) + '</button>';
+    }).join("");
+    c2.innerHTML = qa.map(function (name, idx) {
+      return '<span class="chip">' + escapeHtml(name) +
+        ' <span class="chip-remove" role="button" tabindex="0" data-remove-chip="' + idx + '" aria-label="Odstrániť">&times;</span></span>';
+    }).join("");
+  }
+
+  function buildTimelineItems(ds, now) {
+    var items = [];
+    for (var i = 0; i < state.shifts.length; i++) {
+      var s = state.shifts[i];
+      if (s.date !== ds) continue;
+      items.push({ kind: "shift", tag: "Práca", title: s.note ? "Úsek práce • " + s.note : "Úsek práce", start: s.start, end: s.end, id: s.id });
+    }
+    for (var j = 0; j < state.breaks.length; j++) {
+      var b = state.breaks[j];
+      if (b.date !== ds) continue;
+      items.push({ kind: b.type, tag: b.type === "lunch" ? "Obed" : "Prestávka", title: b.type === "lunch" ? "Obed" : "Prestávka", start: b.start, end: b.end, id: b.id });
+    }
+    for (var k = 0; k < state.activities.length; k++) {
+      var a = state.activities[k];
+      if (a.date !== ds) continue;
+      items.push({ kind: "activity", tag: "Aktivita", title: a.name + (a.note ? " • " + a.note : ""), start: a.start, end: a.end, id: a.id });
+    }
+    items.sort(function (x, y) { return x.start - y.start; });
+    return items.map(function (it) {
+      var endMs = it.end != null ? it.end : now;
+      var dur = Math.max(0, endMs - it.start);
+      var rangeTxt = formatHM(it.start) + " – " + (it.end != null ? formatHM(it.end) : "beží");
+      return '<div class="timeline-item">' +
+        '<div class="tl-main">' +
+          '<div class="tl-title"><span class="tl-tag ' + it.kind + '">' + escapeHtml(it.tag) + '</span> ' + escapeHtml(it.title) + '</div>' +
+          '<div class="tl-meta">' + rangeTxt + '</div>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<span class="tl-dur">' + formatDurShort(dur) + '</span>' +
+          '<button type="button" class="btn btn-outline btn-sm" style="min-height:30px;padding:4px 8px;font-size:0.74rem;" data-edit-kind="' + it.kind + '" data-edit-id="' + escapeHtml(it.id) + '">Upraviť</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderTodayTimeline() {
+    var html = buildTimelineItems(todayStr(), Date.now());
+    document.getElementById("todayTimeline").innerHTML = html || '<div class="empty">Zatiaľ žiadne dnešné záznamy. Klikni <strong>Príchod do práce</strong>.</div>';
+  }
+
+  function renderHistory() {
+    var now = Date.now();
+    var dates = getAllDates();
+    var wkStart = startOfWeekStr(now);
+    var moStart = startOfMonthStr(now);
+
+    var sumW = 0, sumM = 0, sumA = 0;
+    var dayHtml = "";
+    var actAgg = {};
+    var actAggTotal = 0;
+
+    for (var i = 0; i < dates.length; i++) {
+      var ds = dates[i];
+      var st = computeDayStats(ds, now);
+      sumA += st.netMs;
+      if (ds >= wkStart) sumW += st.netMs;
+      if (ds >= moStart) sumM += st.netMs;
+
+      var includeAct = actRange === "all" || (actRange === "week" && ds >= wkStart) || (actRange === "month" && ds >= moStart);
+      if (includeAct) {
+        for (var j = 0; j < st.actBreakdown.length; j++) {
+          var ab = st.actBreakdown[j];
+          actAgg[ab.name] = (actAgg[ab.name] || 0) + ab.ms;
+          actAggTotal += ab.ms;
+        }
+      }
+
+      var ranges = st.shifts.map(function (s) { return formatHM(s.start) + "–" + (s.end != null ? formatHM(s.end) : "beží"); }).join(", ");
+      var isOpen = Boolean(expandedDates[ds]);
+      dayHtml += '<div class="day-card' + (isOpen ? " open" : "") + '" data-day-card="' + ds + '">' +
+        '<button type="button" class="day-head" data-toggle-day="' + ds + '">' +
+          '<div><div class="day-head-date">' + escapeHtml(formatDatePretty(ds)) + '</div>' +
+          '<div class="day-head-sub">' + (ranges || "Bez úsekov") + ' • hrubý ' + formatDurShort(st.grossMs) + '</div></div>' +
+          '<div class="day-head-net">' + formatDurShort(st.netMs) + '</div>' +
+        '</button>' +
+        '<div class="day-body">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0 4px;font-size:0.78rem;color:var(--muted);">' +
+            '<span>Prestávka: ' + formatDurShort(st.breakMs) + ' • Obed: ' + formatDurShort(st.lunchMs) + '</span>' +
+            '<button type="button" class="btn btn-outline btn-sm" style="min-height:28px;padding:3px 8px;font-size:0.72rem;" data-add-day="' + ds + '">+ Záznam</button>' +
+          '</div>' +
+          (buildTimelineItems(ds, now) || '<div class="empty">Žiadne položky</div>') +
+        '</div>' +
+      '</div>';
+    }
+
+    document.getElementById("sumWeek").textContent = formatDurShort(sumW);
+    document.getElementById("sumMonth").textContent = formatDurShort(sumM);
+    document.getElementById("sumAll").textContent = formatDurShort(sumA);
+
+    document.getElementById("histDaysPane").innerHTML = dayHtml || '<div class="empty">Zatiaľ nemáš uložené žiadne pracovné dni.</div>';
+
+    var aggList = Object.keys(actAgg).map(function (name) {
+      return { name: name, ms: actAgg[name] };
+    }).sort(function (a, b) { return b.ms - a.ms; });
+
+    var actEl = document.getElementById("histActivityList");
+    if (!aggList.length) {
+      actEl.innerHTML = '<div class="empty">V tomto období nie sú žiadne aktivity.</div>';
+    } else {
+      renderActivityBreakdown(actEl, aggList, actAggTotal);
+    }
+  }
+
+  function renderSettings() {
+    document.getElementById("setDailyGoal").value = state.settings.dailyGoalHours;
+    document.getElementById("setSubBreak").checked = state.settings.subtractBreak;
+    document.getElementById("setSubLunch").checked = state.settings.subtractLunch;
+    document.getElementById("setTheme").value = state.settings.theme;
+    renderQuickChips();
+    updateStorageBadge();
+  }
+
+  function renderAll() {
+    renderHeaderAndLive();
+    renderQuickChips();
+    renderTodayTimeline();
+    renderHistory();
+    renderSettings();
+  }
+
+  /* ===================== EXPORT / IMPORT ===================== */
+  function deliverFile(filename, mimeType, content, preferShare) {
+    if (nativeOk) {
+      try {
+        if (preferShare && typeof window.AndroidBridge.shareFile === "function") {
+          window.AndroidBridge.shareFile(filename, mimeType, content);
+        } else if (typeof window.AndroidBridge.saveFile === "function") {
+          window.AndroidBridge.saveFile(filename, mimeType, content);
+        }
+        return;
+      } catch (_) {}
+    }
+
+    if (preferShare && navigator.share && window.File) {
+      try {
+        var file = new File([content], filename, { type: mimeType });
+        if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: filename }).catch(function () {});
+          return;
+        }
+      } catch (_) {}
+    }
+
+    try {
+      var blob = new Blob([content], { type: mimeType + ";charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 400);
+      showToast("Súbor pripravený: " + filename);
+    } catch (_) {
+      showToast("Export zlyhal");
+    }
+  }
+
+  function exportJson(preferShare) {
+    var payload = JSON.stringify(state, null, 2);
+    var fname = "dochadzka-zaloha-" + todayStr() + ".json";
+    deliverFile(fname, "application/json", payload, preferShare);
+  }
+
+  function exportCsv() {
+    var now = Date.now();
+    var dates = getAllDates();
+    if (!dates.length) { showToast("Nie sú žiadne dáta na export"); return; }
+    var lines = ["Dátum;Deň;Prvý príchod;Posledný odchod;Úseky;Hrubý čas;Prestávky;Obed;Čistý čas;Čistý čas (h);Aktivity"];
+    for (var i = 0; i < dates.length; i++) {
+      var ds = dates[i];
+      var st = computeDayStats(ds, now);
+      var dObj = new Date(Number(ds.slice(0, 4)), Number(ds.slice(5, 7)) - 1, Number(ds.slice(8, 10)));
+      var firstIn = st.shifts.length ? formatHM(st.shifts[0].start) : "";
+      var lastShift = st.shifts.length ? st.shifts[st.shifts.length - 1] : null;
+      var lastOut = lastShift ? (lastShift.end != null ? formatHM(lastShift.end) : "beží") : "";
+      var shiftRanges = st.shifts.map(function (s) { return formatHM(s.start) + "-" + (s.end != null ? formatHM(s.end) : "beží"); }).join(" | ");
+      var acts = st.actBreakdown.map(function (a) { return a.name + " (" + formatDurShort(a.ms) + ")"; }).join(" | ");
+      var netHours = (st.netMs / 3600000).toFixed(2).replace(".", ",");
+      lines.push([
+        ds, DAY_NAMES[dObj.getDay()], firstIn, lastOut,
+        shiftRanges.replace(/;/g, ","),
+        formatDurShort(st.grossMs), formatDurShort(st.breakMs), formatDurShort(st.lunchMs),
+        formatDurShort(st.netMs), netHours,
+        acts.replace(/;/g, ",")
+      ].join(";"));
+    }
+    var csv = "\uFEFF" + lines.join("\r\n");
+    deliverFile("dochadzka-" + todayStr() + ".csv", "text/csv", csv, false);
+  }
+
+  function handleImportFile(file) {
+    if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      showToast("Súbor je príliš veľký (max. 10 MB)");
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var txt = String(e.target.result || "").replace(/^\uFEFF/, "");
+      var parsed = safeJsonParse(txt);
+      if (!parsed) {
+        showToast("Neplatný JSON súbor");
+        return;
+      }
+      var norm = normalizePayload(parsed);
+      if (!norm) {
+        showToast("Súbor nemá podporovaný formát zálohy");
+        return;
+      }
+      pendingImport = norm;
+      document.getElementById("importPreviewInfo").innerHTML =
+        "<strong>Súbor:</strong> " + escapeHtml(file.name) + "<br>" +
+        "<strong>Úseky práce:</strong> " + norm.shifts.length + "<br>" +
+        "<strong>Prestávky / obedy:</strong> " + norm.breaks.length + "<br>" +
+        "<strong>Aktivity:</strong> " + norm.activities.length + "<br>" +
+        "<strong>Denný cieľ v zálohe:</strong> " + escapeHtml(String(norm.settings.dailyGoalHours)) + " h";
+      document.getElementById("importModal").classList.add("open");
+    };
+    reader.onerror = function () { showToast("Nepodarilo sa načítať súbor"); };
+    reader.readAsText(file, "UTF-8");
+  }
+
+  /* ===================== MODALS ===================== */
+  function openEntryModal(mode, kind, id, presetDate) {
+    var modal = document.getElementById("entryModal");
+    var titleEl = document.getElementById("entryModalTitle");
+    var typeWrap = document.getElementById("entryTypeWrap");
+    var typeEl = document.getElementById("entryType");
+    var nameWrap = document.getElementById("entryNameWrap");
+    var nameEl = document.getElementById("entryName");
+    var dateEl = document.getElementById("entryDate");
+    var startEl = document.getElementById("entryStart");
+    var endEl = document.getElementById("entryEnd");
+    var noteWrap = document.getElementById("entryNoteWrap");
+    var noteEl = document.getElementById("entryNote");
+    var delBtn = document.getElementById("btnEntryDelete");
+
+    editingContext = { mode: mode, kind: kind, id: id || null };
+
+    if (mode === "add") {
+      titleEl.textContent = "Pridať ručný záznam";
+      typeWrap.style.display = "block";
+      typeEl.value = kind || "shift";
+      dateEl.value = presetDate || todayStr();
+      startEl.value = "08:00";
+      endEl.value = "09:00";
+      nameEl.value = "";
+      noteEl.value = "";
+      delBtn.style.display = "none";
+    } else {
+      titleEl.textContent = "Upraviť záznam";
+      typeWrap.style.display = "none";
+      delBtn.style.display = "inline-flex";
+      var item = findItem(kind, id);
+      if (!item) return;
+      typeEl.value = kind;
+      dateEl.value = item.date;
+      startEl.value = formatHM(item.start);
+      endEl.value = item.end != null ? formatHM(item.end) : "";
+      nameEl.value = item.name || "";
+      noteEl.value = item.note || "";
+    }
+
+    var t = typeEl.value;
+    nameWrap.style.display = t === "activity" ? "block" : "none";
+    noteWrap.style.display = (t === "shift" || t === "activity") ? "block" : "none";
+    modal.classList.add("open");
+  }
+
+  function findItem(kind, id) {
+    var arr = kind === "shift" ? state.shifts : (kind === "activity" ? state.activities : state.breaks);
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i].id === id) return arr[i];
+    }
+    return null;
+  }
+
+  function saveEntryModal() {
+    if (!editingContext) return;
+    var t = editingContext.mode === "add" ? document.getElementById("entryType").value : editingContext.kind;
+    var ds = document.getElementById("entryDate").value;
+    var sm = document.getElementById("entryStart").value;
+    var em = document.getElementById("entryEnd").value;
+    var name = document.getElementById("entryName").value.trim();
+    var note = document.getElementById("entryNote").value.trim();
+
+    var startMs = parseLocalDateTime(ds, sm);
+    if (startMs == null) { showToast("Zadaj platný dátum a čas začiatku"); return; }
+    var endMs = em ? parseLocalDateTime(ds, em) : null;
+    if (endMs != null && endMs < startMs) {
+      showToast("Čas konca nemôže byť skôr ako začiatok");
+      return;
+    }
+    if (t === "activity" && !name) {
+      showToast("Zadaj názov aktivity");
+      return;
+    }
+
+    if (editingContext.mode === "add") {
+      if (t === "shift") {
+        state.shifts.push({ id: uid("sh"), date: ds, start: startMs, end: endMs, note: note });
+      } else if (t === "activity") {
+        state.activities.push({ id: uid("ac"), date: ds, name: name.slice(0, 80), start: startMs, end: endMs, note: note });
+      } else {
+        state.breaks.push({ id: uid("br"), date: ds, type: t === "lunch" ? "lunch" : "break", start: startMs, end: endMs });
+      }
+      showToast("Záznam pridaný");
+    } else {
+      var item = findItem(t, editingContext.id);
+      if (item) {
+        item.date = ds;
+        item.start = startMs;
+        item.end = endMs;
+        if (t === "activity") { item.name = name.slice(0, 80); item.note = note; }
+        if (t === "shift") { item.note = note; }
+        showToast("Záznam upravený");
+      }
+    }
+
+    document.getElementById("entryModal").classList.remove("open");
+    editingContext = null;
+    persistState();
+    renderAll();
+  }
+
+  function deleteEntryModal() {
+    if (!editingContext || !editingContext.id) return;
+    var kind = editingContext.kind;
+    var id = editingContext.id;
+    var filterFn = function (x) { return x.id !== id; };
+    if (kind === "shift") state.shifts = state.shifts.filter(filterFn);
+    else if (kind === "activity") state.activities = state.activities.filter(filterFn);
+    else state.breaks = state.breaks.filter(filterFn);
+    document.getElementById("entryModal").classList.remove("open");
+    editingContext = null;
+    persistState();
+    showToast("Záznam zmazaný");
+    renderAll();
+  }
+
+  function openConfirm(title, text, onOk) {
+    document.getElementById("confirmTitle").textContent = title;
+    document.getElementById("confirmText").textContent = text;
+    confirmCallback = onOk;
+    document.getElementById("confirmModal").classList.add("open");
+  }
+
+  function switchTab(tabName) {
+    currentTab = tabName;
+    var btns = document.querySelectorAll(".nav-btn");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("active", btns[i].getAttribute("data-tab") === tabName);
+    }
+    var panels = document.querySelectorAll(".tab-panel");
+    for (var j = 0; j < panels.length; j++) {
+      panels[j].classList.toggle("active", panels[j].id === "tab-" + tabName);
+    }
+    if (tabName === "history") renderHistory();
+    if (tabName === "settings") renderSettings();
+  }
+
+  function closeAnyOpenModal() {
+    var ids = ["entryModal", "importModal", "confirmModal", "diagModal"];
+    for (var i = 0; i < ids.length; i++) {
+      var el = document.getElementById(ids[i]);
+      if (el.classList.contains("open")) {
+        el.classList.remove("open");
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /* ===================== ANDROID HOOKS ===================== */
+  window.__forcePersist = function () { persistState(true); };
+  window.__onAppResume = function () {
+    applyTheme();
+    renderHeaderAndLive();
+    renderTodayTimeline();
+  };
+  window.__handleAndroidBack = function () {
+    if (closeAnyOpenModal()) return true;
+    if (currentTab !== "today") {
+      switchTab("today");
+      return true;
+    }
+    return false;
+  };
+
+  /* ===================== EVENT LISTENERS ===================== */
+  document.getElementById("btnClockToggle").addEventListener("click", clockToggle);
+  document.getElementById("btnBreakToggle").addEventListener("click", function () { breakToggle("break"); });
+  document.getElementById("btnLunchToggle").addEventListener("click", function () { breakToggle("lunch"); });
+  document.getElementById("btnStartActivity").addEventListener("click", function () {
+    startActivity(document.getElementById("activityInput").value);
+  });
+  document.getElementById("activityInput").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") startActivity(this.value);
+  });
+  document.getElementById("btnStopActivity").addEventListener("click", stopActivity);
+  document.getElementById("btnAddManualToday").addEventListener("click", function () {
+    openEntryModal("add", "shift", null, todayStr());
+  });
+
+  document.getElementById("quickChips").addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-start-chip]");
+    if (btn) startActivity(btn.getAttribute("data-start-chip"));
+  });
+
+  document.getElementById("settingsQuickChips").addEventListener("click", function (e) {
+    var rm = e.target.closest("[data-remove-chip]");
+    if (!rm) return;
+    var idx = Number(rm.getAttribute("data-remove-chip"));
+    if (idx >= 0 && idx < state.settings.quickActivities.length) {
+      state.settings.quickActivities.splice(idx, 1);
+      persistState();
+      renderQuickChips();
+    }
+  });
+
+  document.getElementById("btnAddQuickAct").addEventListener("click", function () {
+    var inp = document.getElementById("quickActInput");
+    var val = inp.value.trim();
+    if (!val) return;
+    if (state.settings.quickActivities.indexOf(val) === -1) {
+      state.settings.quickActivities.push(val);
+      persistState();
+      renderQuickChips();
+    }
+    inp.value = "";
+  });
+
+  document.body.addEventListener("click", function (e) {
+    var editBtn = e.target.closest("[data-edit-kind]");
+    if (editBtn) {
+      openEntryModal("edit", editBtn.getAttribute("data-edit-kind"), editBtn.getAttribute("data-edit-id"));
+      return;
+    }
+    var addDay = e.target.closest("[data-add-day]");
+    if (addDay) {
+      openEntryModal("add", "shift", null, addDay.getAttribute("data-add-day"));
+      return;
+    }
+    var toggleDay = e.target.closest("[data-toggle-day]");
+    if (toggleDay) {
+      var ds = toggleDay.getAttribute("data-toggle-day");
+      expandedDates[ds] = !expandedDates[ds];
+      var card = toggleDay.closest("[data-day-card]");
+      if (card) card.classList.toggle("open", expandedDates[ds]);
+      return;
+    }
+    var nav = e.target.closest(".nav-btn[data-tab]");
+    if (nav) {
+      switchTab(nav.getAttribute("data-tab"));
+      return;
+    }
+    var hv = e.target.closest("[data-hist-view]");
+    if (hv) {
+      histView = hv.getAttribute("data-hist-view");
+      var allHv = document.querySelectorAll("[data-hist-view]");
+      for (var i = 0; i < allHv.length; i++) allHv[i].classList.toggle("active", allHv[i] === hv);
+      document.getElementById("histDaysPane").style.display = histView === "days" ? "block" : "none";
+      document.getElementById("histActivitiesPane").style.display = histView === "activities" ? "block" : "none";
+      return;
+    }
+    var ar = e.target.closest("[data-act-range]");
+    if (ar) {
+      actRange = ar.getAttribute("data-act-range");
+      var allAr = document.querySelectorAll("[data-act-range]");
+      for (var j = 0; j < allAr.length; j++) allAr[j].classList.toggle("active", allAr[j] === ar);
+      renderHistory();
+      return;
+    }
+  });
+
+  // Settings controls
+  document.getElementById("setDailyGoal").addEventListener("change", function () {
+    var v = Number(this.value);
+    if (!isFinite(v) || v < 0.5 || v > 16) v = 8;
+    state.settings.dailyGoalHours = v;
+    persistState();
+    renderHeaderAndLive();
+  });
+  document.getElementById("setSubBreak").addEventListener("change", function () {
+    state.settings.subtractBreak = this.checked;
+    persistState();
+    renderAll();
+  });
+  document.getElementById("setSubLunch").addEventListener("change", function () {
+    state.settings.subtractLunch = this.checked;
+    persistState();
+    renderAll();
+  });
+  document.getElementById("setTheme").addEventListener("change", function () {
+    state.settings.theme = this.value;
+    applyTheme();
+    persistState();
+  });
+
+  document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+  document.getElementById("btnExportJson").addEventListener("click", function () { exportJson(false); });
+  document.getElementById("btnShareJson").addEventListener("click", function () { exportJson(true); });
+
+  var fileInp = document.getElementById("importJsonFile");
+  fileInp.addEventListener("change", function () {
+    if (this.files && this.files[0]) handleImportFile(this.files[0]);
+    this.value = "";
+  });
+
+  var dz = document.getElementById("importDropzone");
+  dz.addEventListener("dragover", function (e) { e.preventDefault(); dz.classList.add("dragover"); });
+  dz.addEventListener("dragleave", function () { dz.classList.remove("dragover"); });
+  dz.addEventListener("drop", function (e) {
+    e.preventDefault();
+    dz.classList.remove("dragover");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      handleImportFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  // Entry modal
+  document.getElementById("entryType").addEventListener("change", function () {
+    var t = this.value;
+    document.getElementById("entryNameWrap").style.display = t === "activity" ? "block" : "none";
+    document.getElementById("entryNoteWrap").style.display = (t === "shift" || t === "activity") ? "block" : "none";
+  });
+  document.getElementById("btnEntryCancel").addEventListener("click", function () {
+    document.getElementById("entryModal").classList.remove("open");
+  });
+  document.getElementById("btnEntrySave").addEventListener("click", saveEntryModal);
+  document.getElementById("btnEntryDelete").addEventListener("click", deleteEntryModal);
+
+  // Import modal
+  document.getElementById("btnImportCancel").addEventListener("click", function () {
+    pendingImport = null;
+    document.getElementById("importModal").classList.remove("open");
+  });
+  document.getElementById("btnImportMerge").addEventListener("click", function () {
+    if (!pendingImport) return;
+    var ms = mergeArrays(state.shifts, pendingImport.shifts, function (x) { return x.date + "|" + x.start + "|" + (x.end || ""); });
+    var mb = mergeArrays(state.breaks, pendingImport.breaks, function (x) { return x.date + "|" + x.type + "|" + x.start + "|" + (x.end || ""); });
+    var ma = mergeArrays(state.activities, pendingImport.activities, function (x) { return x.date + "|" + x.name + "|" + x.start + "|" + (x.end || ""); });
+    state.shifts = ms.list;
+    state.breaks = mb.list;
+    state.activities = ma.list;
+    pendingImport = null;
+    document.getElementById("importModal").classList.remove("open");
+    persistState();
+    renderAll();
+    showToast("Zlúčené: +" + ms.added + " úsekov, +" + mb.added + " prestávok, +" + ma.added + " aktivít");
+  });
+  document.getElementById("btnImportReplace").addEventListener("click", function () {
+    if (!pendingImport) return;
+    state = pendingImport;
+    pendingImport = null;
+    document.getElementById("importModal").classList.remove("open");
+    applyTheme();
+    persistState();
+    renderAll();
+    showToast("Všetky dáta boli nahradené zálohou");
+  });
+
+  // Clear all
+  document.getElementById("btnClearAll").addEventListener("click", function () {
+    openConfirm(
+      "Vymazať všetky dáta?",
+      "Týmto natrvalo odstránite všetky uložené príchody, prestávky, obedy aj aktivity. Odporúčame predtým spraviť Export JSON zálohy.",
+      function () {
+        var oldSettings = state.settings;
+        state = createDefaultState();
+        state.settings = oldSettings;
+        persistState();
+        renderAll();
+        showToast("Všetky dáta boli vymazané");
+      }
+    );
+  });
+  document.getElementById("btnConfirmCancel").addEventListener("click", function () {
+    confirmCallback = null;
+    document.getElementById("confirmModal").classList.remove("open");
+  });
+  document.getElementById("btnConfirmOk").addEventListener("click", function () {
+    var cb = confirmCallback;
+    confirmCallback = null;
+    document.getElementById("confirmModal").classList.remove("open");
+    if (cb) cb();
+  });
+
+  // Diagnostics modal
+  document.getElementById("storageBadge").addEventListener("click", function () {
+    var nativeInfo = nativeOk ? "Aktívne (" + (function () { try { return window.AndroidBridge.getStorageInfo(); } catch (_) { return "filesDir"; } })() + ")" : "Nie (spustené v prehliadači)";
+    document.getElementById("diagText").innerHTML =
+      "<strong>Režim:</strong> " + (nativeOk ? "Natívna Android APK" : "Webová verzia") + "<br>" +
+      "<strong>Android filesDir:</strong> " + escapeHtml(nativeInfo) + "<br>" +
+      "<strong>localStorage:</strong> " + (lsOk ? "OK" : "Blokované") + "<br>" +
+      "<strong>IndexedDB:</strong> " + (idbOk ? "OK" : "Inicializuje sa / nedostupné") + "<br>" +
+      "<strong>Záznamy:</strong> " + state.shifts.length + " úsekov, " + state.breaks.length + " prestávok, " + state.activities.length + " aktivít";
+    document.getElementById("diagModal").classList.add("open");
+  });
+  document.getElementById("btnDiagClose").addEventListener("click", function () {
+    document.getElementById("diagModal").classList.remove("open");
+  });
+
+  // Lifecycle listeners so timer ALWAYS reflects Date.now()
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) renderHeaderAndLive();
+    else persistState(true);
+  });
+  window.addEventListener("focus", renderHeaderAndLive);
+  window.addEventListener("pageshow", renderHeaderAndLive);
+  window.addEventListener("beforeunload", function () { persistState(true); });
+  if (window.matchMedia) {
+    try {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+        if (state.settings.theme === "system") applyTheme();
+      });
+    } catch (_) {}
+  }
+
+  // Init
+  loadInitialState();
+  applyTheme();
+  renderAll();
+  setInterval(renderHeaderAndLive, 1000);
+})();
+</script>
+</body>
+</html>
